@@ -16,4 +16,4 @@ def test_luxury_and_mass_are_stars_and_the_invoice_is_direct():
     payload = invoice_args("lux_research")
     assert payload["currency"] == "XTR"
     assert payload["prices"][0]["amount"] == 38462
-    assert "provider_token" not in payload
+    assert payload["provider_token"] == ""

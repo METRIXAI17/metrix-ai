@@ -98,6 +98,7 @@ def invoice_args(offer_id: str) -> dict[str, Any]:
         "title": row["name"][:32],
         "description": row["blurb"][:255],
         "payload": f"stars:{offer_id}"[:128],
+        "provider_token": "",
         "currency": "XTR",
         "prices": [{"label": row["name"][:32], "amount": int(row["stars"])}],
     }

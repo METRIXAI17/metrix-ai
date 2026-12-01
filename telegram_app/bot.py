@@ -740,9 +740,29 @@ def show_profile(api: BotAPI, chat_id: int, webapp: str) -> None:
     from telegram_app.catalog import format_profile, pay_button, tribute_board
 
     ent = is_entitled(subject_hash(chat_id))
-    extra = [[pay_button("dev")], [pay_button("private")], [pay_button("files")]]
+    extra = [
+        [pay_button("lux_research")],
+        [pay_button("lux_process")],
+        [pay_button("lux_sales")],
+        [pay_button("files")],
+        [pay_button("nodes")],
+        [pay_button("private")],
+        [pay_button("dev")],
+    ]
     body = format_profile(sessions.load(chat_id), ent) + "\n\n" + tribute_board()
     api.send(chat_id, body, markup=nav_inline(webapp, extra=extra))
+    api.send(
+        chat_id,
+        "<b>Люкс</b>\nРесерч. Улучшение процесса. Возможности продаж.",
+        markup=nav_inline(
+            webapp,
+            extra=[
+                [pay_button("lux_research")],
+                [pay_button("lux_process")],
+                [pay_button("lux_sales")],
+            ],
+        ),
+    )
 
 
 def _door_of(chat_id: int, brief: str = "", room: str = "talk") -> str:
@@ -924,7 +944,10 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
         offer_id = data.split(":", 1)[1]
         if offer_id not in OFFERS:
             return
-        api.call("sendInvoice", chat_id=chat_id, **invoice_args(offer_id))
+        sent = api.call("sendInvoice", chat_id=chat_id, **invoice_args(offer_id))
+        if not sent.get("ok"):
+            err = (sent.get("description") or sent.get("error") or "счёт не ушёл")
+            api.send(chat_id, f"Счёт не открылся. {err}", html=False)
         return
     if data.startswith("m:"):
         action = {
