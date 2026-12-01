@@ -1322,4 +1322,10 @@ def process_client_request(data: dict[str, Any]) -> dict[str, Any]:
         attach_boundary(out, req.business)
     except Exception as exc:  # noqa: BLE001
         logger.warning("complexity_boundary failed: %s", exc)
+    try:
+        from backend.core.supply_line import attach_supply
+
+        attach_supply(out, req.business)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("supply_line failed: %s", exc)
     return out
