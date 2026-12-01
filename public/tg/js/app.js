@@ -185,7 +185,7 @@
       var wbox = document.getElementById("wk-out");
       if (wbox) {
         wbox.innerHTML = wk.getAttribute("data-wk") === "bot"
-          ? "<article class='card'><h3>Большой бот</h3><p>Один путь денег: кто платит, когда бот молчит, какой факт его выключает. 3490 ₽.</p></article>"
+          ? "<article class='card'><h3>Большой бот</h3><p>Путь денег и проработка одного момента. Счёт в звёздах.</p></article>"
           : "<article class='card'><h3>Мелкое ядро</h3><p>Одна функция: читатель брифа, спека или один шаг рекурсии. Тот же разраб, меньший объём.</p></article>";
       }
       return;
@@ -935,13 +935,13 @@
       '<section class="room">' +
       '<div class="eyebrow room-label">Приватка</div>' +
       "<h1>Два режима. <em>Сразу.</em></h1>" +
-      "<p class='lead room-desc'>Подписка 990 ₽ · $12 в месяц. Без сигналов, без чужих депозитов, без обещания дохода.</p>" +
+      "<p class='lead room-desc'>Перенятие скилов. Счёт в звёздах. Без сигналов, без чужих депозитов, без обещания дохода.</p>" +
       '<div class="row">' +
       '<button type="button" class="btn btn-ghost" data-pv="hood">1 · Под капотом</button>' +
       '<button type="button" class="btn btn-ghost" data-pv="out">2 · В результате</button>' +
       "</div>" +
       '<div id="pv-out"></div>' +
-      '<div class="row"><a class="btn btn-primary" href="https://t.me/tribute" target="_blank" rel="noopener">Подписка на приватку · 990 ₽</a></div>' +
+      '<div class="row"><a class="btn btn-primary" href="https://t.me/metrixsibot" target="_blank" rel="noopener">Приватка · звёзды</a></div>' +
       "</section>"
     );
   }
@@ -951,15 +951,15 @@
       '<section class="room">' +
       '<div class="eyebrow room-label">Боты и ядра</div>' +
       "<h1>Большой бот. <em>Мелкое ядро.</em></h1>" +
-      "<p class='lead room-desc'>Покупка разраба — 3490 ₽ · $39. Готовый файл роя — 1490 ₽ · $19.</p>" +
+      "<p class='lead room-desc'>Путь денег и проработка одного момента. Счёт в звёздах, его выставляет бот.</p>" +
       '<div class="row">' +
       '<button type="button" class="btn btn-ghost" data-wk="bot">Большой бот</button>' +
       '<button type="button" class="btn btn-ghost" data-wk="core">Мелкое ядро</button>' +
       "</div>" +
       '<div id="wk-out"></div>' +
       '<div class="row">' +
-      '<a class="btn btn-primary" href="https://t.me/tribute" target="_blank" rel="noopener">Покупка разраба · 3490 ₽</a>' +
-      '<a class="btn btn-ghost" href="https://t.me/tribute" target="_blank" rel="noopener">Готовые файлы · 1490 ₽</a>' +
+      '<a class="btn btn-primary" href="https://t.me/metrixsibot" target="_blank" rel="noopener">Боты и ядра · звёзды</a>' +
+      '<a class="btn btn-ghost" href="https://t.me/metrixsibot" target="_blank" rel="noopener">Консультации · звёзды</a>' +
       "</div></section>"
     );
   }
@@ -973,11 +973,10 @@
       '<article class="card"><span class="tag">тикер</span><p>' +
       esc(tick) +
       "</p></article>" +
-      "<p class='lead'>Три категории Tribute.</p>" +
-      '<article class="card"><h3>Покупка разраба</h3><p>3490 ₽ · $39. Один разработчик: большой бот на весь путь или мелкое ядро на один шаг.</p></article>' +
-      '<article class="card"><h3>Подписка на приватку</h3><p>990 ₽ · $12 в месяц. Тихая комната. Без сигналов и чужих депозитов.</p></article>' +
-      '<article class="card"><h3>Готовые файлы роя</h3><p>1490 ₽ · $19. Файл, который уже собрали рой движков или бот.</p></article>' +
-      '<div class="row"><a class="btn btn-primary" href="https://t.me/tribute" target="_blank" rel="noopener">Tribute</a></div>' +
+      "<p class='lead'>Две линии. Звёзды. Счёт выставляет бот.</p>" +
+      '<article class="card"><h3>Массмаркет</h3><p>Консультации — общие вопросы. Процесс развития — перенятие узлов. Приватка — перенятие скилов. Боты и ядра — путь денег и один момент.</p></article>' +
+      '<article class="card"><h3>Люкс</h3><p>Ресерч 500 $. Улучшение процесса 2500 $. Возможности продаж 5000 $. Всё звёздами, по 0,013 $ за звезду на стороне бота.</p></article>' +
+      '<div class="row"><a class="btn btn-primary" href="https://t.me/metrixsibot" target="_blank" rel="noopener">Открыть бота</a></div>' +
       "</section>"
     );
   }

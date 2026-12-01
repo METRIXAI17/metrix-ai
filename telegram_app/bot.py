@@ -918,6 +918,14 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
     api.call("answerCallbackQuery", callback_query_id=cid)
     if not chat_id:
         return
+    if data.startswith("stars:"):
+        from telegram_app.catalog import OFFERS, invoice_args
+
+        offer_id = data.split(":", 1)[1]
+        if offer_id not in OFFERS:
+            return
+        api.call("sendInvoice", chat_id=chat_id, **invoice_args(offer_id))
+        return
     if data.startswith("m:"):
         action = {
             "life": "flagship",

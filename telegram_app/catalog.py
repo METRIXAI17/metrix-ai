@@ -1,9 +1,8 @@
-"""Four bot rooms and three Tribute categories. Prices are the public board."""
+"""Two price lines. Stars only. The invoice is sent by the bot, not by Tribute."""
 
 from __future__ import annotations
 
 import html
-import os
 from typing import Any
 
 
@@ -11,74 +10,127 @@ def _esc(text: Any) -> str:
     return html.escape(str(text or ""), quote=False)
 
 
-# Democratic board. Not the old $100 / $490 / $1 000 / $10 000 line.
+# What Telegram pays the bot per star, in dollars. Used only to turn a dollar
+# price into a star count. Not a promise that a star will trade at this rate.
+STAR_USD = 0.013
+
+
+def stars_from_usd(usd: float) -> int:
+    return int(round(float(usd) / STAR_USD))
+
+
+# Mass line keeps the old dollar tags that stood next to the ruble prices.
+# Luxury line is the new dollar list, counted in the same stars.
 OFFERS: dict[str, dict[str, Any]] = {
-    "dev": {
-        "id": "dev",
-        "rub": 3490,
+    "files": {
+        "id": "files",
+        "line": "mass",
+        "usd": 19,
+        "stars": stars_from_usd(19),
+        "name": "Консультации",
+        "blurb": "Общие вопросы.",
+    },
+    "nodes": {
+        "id": "nodes",
+        "line": "mass",
         "usd": 39,
-        "name": "Покупка разраба",
-        "env": "TRIBUTE_DEV_URL",
-        "blurb": (
-            "Один разработчик на одну задачу. "
-            "Большой бот держит весь путь: заказ, молчание, kill. "
-            "Мелкое ядро делает один шаг: читает бриф, сажает слот или пишет спеку."
-        ),
+        "stars": stars_from_usd(39),
+        "name": "Процесс развития",
+        "blurb": "Перенятие узлов.",
     },
     "private": {
         "id": "private",
-        "rub": 990,
+        "line": "mass",
         "usd": 12,
-        "name": "Подписка на приватку",
-        "env": "TRIBUTE_PRIVATE_URL",
-        "blurb": (
-            "Месяц тихой комнаты. Деньги, рынки и новые штуки без витрины. "
-            "Без сигналов, без чужих депозитов, без обещания дохода."
-        ),
+        "stars": stars_from_usd(12),
+        "name": "Приватка",
+        "blurb": "Перенятие скилов.",
     },
-    "files": {
-        "id": "files",
-        "rub": 1490,
-        "usd": 19,
-        "name": "Готовые файлы роя",
-        "env": "TRIBUTE_FILES_URL",
-        "blurb": (
-            "Файл, который уже собрали рой движков или бот: "
-            "рекурсивная методика и надстройка того же контура. "
-            "Не подписка и не живой разработчик."
-        ),
+    "dev": {
+        "id": "dev",
+        "line": "mass",
+        "usd": 39,
+        "stars": stars_from_usd(39),
+        "name": "Боты и ядра",
+        "blurb": "Путь денег и проработка одного момента.",
+    },
+    "lux_research": {
+        "id": "lux_research",
+        "line": "lux",
+        "usd": 500,
+        "stars": stars_from_usd(500),
+        "name": "Ресерч",
+        "blurb": "Исследование. 500 $ звёздами.",
+    },
+    "lux_process": {
+        "id": "lux_process",
+        "line": "lux",
+        "usd": 2500,
+        "stars": stars_from_usd(2500),
+        "name": "Улучшение процесса",
+        "blurb": "Улучшение бизнес-процесса. 2500 $ звёздами.",
+    },
+    "lux_sales": {
+        "id": "lux_sales",
+        "line": "lux",
+        "usd": 5000,
+        "stars": stars_from_usd(5000),
+        "name": "Возможности продаж",
+        "blurb": "Исследование возможностей продаж. 5000 $ звёздами.",
     },
 }
 
 
 def price_line(offer_id: str) -> str:
     row = OFFERS[offer_id]
-    return f"{row['rub']} ₽ · ${row['usd']} · {row['name']}"
-
-
-def pay_url(offer_id: str) -> str:
-    row = OFFERS.get(offer_id) or {}
-    raw = (os.getenv(row.get("env") or "") or "").strip()
-    if raw:
-        return raw
-    from backend.config import TRIBUTE_ACCESS_URL
-
-    return TRIBUTE_ACCESS_URL or "https://t.me/tribute"
+    return f"{row['stars']} ★ · {row['name']}"
 
 
 def pay_button(offer_id: str) -> dict[str, str]:
     row = OFFERS[offer_id]
-    return {"text": f"{row['name']} · {row['rub']} ₽", "url": pay_url(offer_id)}
+    return {"text": f"{row['name']} · {row['stars']} ★", "callback_data": f"stars:{offer_id}"}
 
 
-def tribute_board() -> str:
-    lines = ["<b>Три категории на Tribute</b>", ""]
-    for key in ("dev", "private", "files"):
+def invoice_args(offer_id: str) -> dict[str, Any]:
+    """Direct Stars invoice. No provider token. No Tribute."""
+    row = OFFERS[offer_id]
+    return {
+        "title": row["name"][:32],
+        "description": row["blurb"][:255],
+        "payload": f"stars:{offer_id}"[:128],
+        "currency": "XTR",
+        "prices": [{"label": row["name"][:32], "amount": int(row["stars"])}],
+    }
+
+
+def paradigm() -> str:
+    return (
+        "Цена больше не в рублях. Две линии, обе в звёздах. "
+        "Счёт выставляет сам бот.\n\n"
+        "1. Массмаркет. Консультации — общие вопросы. "
+        "Процесс развития — перенятие узлов. "
+        "Приватка — перенятие скилов. "
+        "Боты и ядра — путь денег и проработка одного момента.\n\n"
+        "2. Люкс. Ресерч — 500 $ звёздами. "
+        "Улучшение бизнес-процесса — 2500 $ звёздами. "
+        "Исследование возможностей продаж — 5000 $ звёздами.\n\n"
+        f"Пересчёт: 1 звезда = {STAR_USD} $ на стороне бота. "
+        "Доход не обещается."
+    )
+
+
+def stars_board() -> str:
+    lines = ["<b>Две линии. Звёзды.</b>", "", _esc(paradigm()), ""]
+    for key in ("files", "nodes", "private", "dev", "lux_research", "lux_process", "lux_sales"):
         row = OFFERS[key]
-        lines.append(f"<b>{_esc(row['name'])}</b> · {row['rub']} ₽")
+        lines.append(f"<b>{_esc(row['name'])}</b> · {row['stars']} ★")
         lines.append(_esc(row["blurb"]))
         lines.append("")
     return "\n".join(lines).strip()
+
+
+def tribute_board() -> str:
+    return stars_board()
 
 
 def consult_intro() -> str:
