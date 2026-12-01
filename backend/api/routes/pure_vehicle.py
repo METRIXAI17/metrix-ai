@@ -21,7 +21,9 @@ from backend.core.pure_vehicle import (
 from backend.core.pure_vehicle.catalog import OPS, recurse_status
 from backend.core.pure_vehicle.npodp import run_npodp
 from backend.core.pure_vehicle.sandbox import close_sandbox, release_line
+from backend.core.pure_vehicle.harness import harness
 from backend.core.pure_vehicle.lanes import place as place_lanes
+from backend.core.pure_vehicle.shell import run_shell
 from backend.core.pure_vehicle.vision import run_vision
 
 router = APIRouter(prefix="/pure", tags=["pure-vehicle"])
@@ -114,6 +116,32 @@ class LanesBody(BaseModel):
 @router.post("/lanes")
 def pure_lanes(body: LanesBody) -> dict[str, Any]:
     return place_lanes(body.model_dump())
+
+
+class ShellBody(BaseModel):
+    practice: str = ""
+    person: dict[str, Any] = Field(default_factory=dict)
+    good: dict[str, Any] = Field(default_factory=dict)
+    flows: list[dict[str, Any]] = Field(default_factory=list)
+    table: list[dict[str, Any]] = Field(default_factory=list)
+    chips: dict[str, Any] = Field(default_factory=dict)
+    devices: list[str] = Field(default_factory=list)
+    fee: dict[str, Any] = Field(default_factory=dict)
+    eval_floor: float | None = None
+
+
+class HarnessBody(BaseModel):
+    notes: list[dict[str, Any]] = Field(default_factory=list)
+
+
+@router.post("/shell")
+def pure_shell(body: ShellBody) -> dict[str, Any]:
+    return run_shell(body.model_dump())
+
+
+@router.post("/harness")
+def pure_harness(body: HarnessBody) -> dict[str, Any]:
+    return harness(body.model_dump())
 
 
 class NpodpBody(BaseModel):
