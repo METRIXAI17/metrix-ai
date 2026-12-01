@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from backend.core.levels import raise_levels
 from backend.core.product_eval import THRESHOLD
 
 VERSION = "2.9.3"
@@ -202,7 +203,7 @@ def compute(text: str) -> dict[str, Any]:
     opened = bool(route) and not waiting and not handshake and named_party and (bridge["open"] or bool(numbers))
     if practice["opens"] == "devices" and not devices and not good:
         opened = False
-    return {
+    row = {
         "ok": True,
         "version": VERSION,
         "eval_floor": THRESHOLD,
@@ -225,6 +226,8 @@ def compute(text: str) -> dict[str, Any]:
         "opened": opened,
         "reason": "" if opened else _reason(waiting, handshake, named_party, route, practice),
     }
+    row["levels"] = raise_levels(raw, row)
+    return row
 
 
 def _reason(waiting: bool, handshake: bool, named_party: bool, route: str, practice: dict[str, str]) -> str:
@@ -244,5 +247,7 @@ def _reason(waiting: bool, handshake: bool, named_party: bool, route: str, pract
 def attach_supply(out: dict[str, Any], text: str) -> dict[str, Any]:
     """Add the supply line to a pipeline result. Does not replace other zones."""
     if isinstance(out, dict):
-        out["supply_line"] = compute(text)
+        line = compute(text)
+        out["supply_line"] = line
+        out["levels"] = line.get("levels") or {}
     return out

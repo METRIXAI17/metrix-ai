@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.core.levels import raise_levels
 from backend.core.product_eval import THRESHOLD
 
 VERSION = "2.9.3"
@@ -267,6 +268,31 @@ def run_shell(payload: dict[str, Any] | None) -> dict[str, Any]:
     table = reciprocity(_rows(data.get("table")))
     chip = chips_of(data.get("chips") if isinstance(data.get("chips"), dict) else {})
     opened = person["inside"] and good["admit"] and chip["preventive_passed"] and bool(table["lines"])
+    first = (table["lines"] or [{}])[0]
+    note = " ".join(
+        [
+            str((data.get("good") or {}).get("person") or ""),
+            str((data.get("good") or {}).get("kind") or ""),
+            str(data.get("practice") or ""),
+        ]
+    )
+    hint = (
+        f"{note} партнёр пришло {first.get('in', '')} "
+        f"должно {first.get('due', '')} можно {first.get('payable', '')}"
+    )
+    levels = raise_levels(
+        hint,
+        {
+            "route": good.get("kind") or "",
+            "volume": first.get("in"),
+            "bridge": {
+                "open": bool(table["lines"]),
+                "in": first.get("in"),
+                "due": first.get("due"),
+                "payable": first.get("payable"),
+            },
+        },
+    )
     return {
         "ok": True,
         "version": VERSION,
@@ -290,4 +316,5 @@ def run_shell(payload: dict[str, Any] | None) -> dict[str, Any]:
         "practice": practice_map(_text(data.get("practice") or "product_optimization")),
         "fee": shell_fee(data.get("fee") if isinstance(data.get("fee"), dict) else {}),
         "computer_is_not_the_remedy": True,
+        "levels": levels,
     }

@@ -16,6 +16,8 @@ Enhanced Decision Making Core (VerdictLattice+)
 
 from __future__ import annotations
 
+from backend.core.levels import raise_levels
+
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
@@ -100,6 +102,7 @@ class DecisionCoreResult:
     ownership_matrix: dict[str, str]
     handoff_flags: dict[str, bool]
     summary: str
+    levels: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -113,6 +116,7 @@ class DecisionCoreResult:
             "ownership_matrix": self.ownership_matrix,
             "handoff_flags": self.handoff_flags,
             "summary": self.summary,
+            "levels": self.levels,
         }
 
 
@@ -189,6 +193,7 @@ class DecisionMakingCore:
             "specs_gate": not specs_ready and vvi > 0.45,
         }
 
+        levels = raise_levels(f"{industry_id} {idea_title}")
         summary = (
             f"{self.name}: awareness={awareness:.2f}, mode={switch.to_mode}, "
             f"decisions={len(decisions)}, tension={geometry.tension:.2f}, "
@@ -205,6 +210,7 @@ class DecisionMakingCore:
             ownership_matrix=ownership,
             handoff_flags=handoff,
             summary=summary,
+            levels=levels,
         )
 
     def _geometry(

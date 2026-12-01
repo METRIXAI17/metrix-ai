@@ -168,6 +168,7 @@ class OAEResult:
     paid_hook: dict[str, Any]
     generative_hook: dict[str, Any]
     supply: dict[str, Any] = field(default_factory=dict)
+    levels: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -185,6 +186,7 @@ class OAEResult:
             "metrics_delta": self.metrics_delta,
             "summary": self.summary,
             "supply": self.supply,
+            "levels": self.levels,
             "paid_hook": self.paid_hook,
             "generative_hook": self.generative_hook,
         }
@@ -378,6 +380,7 @@ class OperationalAnalyticsEngine:
             metrics_delta=metrics_delta,
             summary=summary,
             supply=supply,
+            levels=supply.get("levels") or {},
             paid_hook=paid_hook,
             generative_hook=generative_hook,
         )
