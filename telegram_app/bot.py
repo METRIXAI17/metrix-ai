@@ -1140,6 +1140,14 @@ def handle_text(api: BotAPI, chat_id: int, text: str, webapp: str) -> None:
         api.send(chat_id, "Хиты · Флагман · Web3 Store · Тарифы.", markup=main_keyboard(), html=False)
         return
 
+    if raw.lower() in ("/si", "si", "метрикс си", "metrix si"):
+        from backend.core.metrix_si import chat, circle
+
+        wave = circle(raw)
+        code = (wave.get("code") or {}).get("code") or ""
+        api.send(chat_id, f"{chat()}\n\nКод: {code}\nТот же код открывает три режима в боте и в приложении.")
+        return
+
     if raw.lower() in ("pack", "/pack", "конверт", "convert"):
         from backend.core.memo_convert import MemoConvertEngine
         from backend.core.orientation_engine import OrientationEngine

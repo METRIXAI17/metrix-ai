@@ -1,12 +1,12 @@
 """
-Metrix AI (KARIM METRIX) — Operational Analytical System backend.
+Metrix SI (KARIM METRIX) — operational system.
 
-Живой OAS для генерации идей, бизнес-консалтинга и оптимизации продуктов.
-Главный акцент: простой, прозрачный пайплайн обработки клиентских запросов.
+Исследование тренда, консалтинг «взял / процесс / продал», названная продажа.
+Трейдер по умолчанию бумажный. Доходность не обещается.
 """
 
 __version__ = "2.9.4"
-__brand__ = "Metrix AI"
+__brand__ = "Metrix SI"
 __codename__ = "VISION"
 __door__ = "retired"
 __release__ = "2026-12-01"
