@@ -1,98 +1,87 @@
 # Metrix AI (KARIM METRIX)
 
-**v2.9.4 · оболочка · конкретный продукт сейчас · 2026-12-01**
+**v2.9.4 · operational analytical system · 2026-12-01**
 
-Один ход. Цель — объёмная закупка. Не чат и не дверь с ценой.
+One move. Goal — volume procurement. Not a chat and not a priced door.
 
-Публичный голос: [@karimmetrix](https://x.com/karimmetrix) · бот [@karimmetrixbot](https://t.me/karimmetrixbot)
+Public voice: [@karimmetrix](https://x.com/karimmetrix) · bot [@karimmetrixbot](https://t.me/karimmetrixbot)
 
 | | |
 |---|---|
-| Сайт | https://metrix-ai.vercel.app |
+| Site | https://metrix-ai.vercel.app |
 | API + Mini App | https://metrix-ai-production.up.railway.app |
 | Health | https://metrix-ai-production.up.railway.app/api/v1/health |
-| Контуры | https://metrix-ai-production.up.railway.app/app/contours/ |
+| Contours | https://metrix-ai-production.up.railway.app/app/contours/ |
 
 ---
 
-## Видение 2.9
+## Vision 2.9
 
-Публичная страница больше не продаёт дверь за $50 и не раскладывает консультацию и пилот. Ход: цель — объёмная закупка; таблица кассы — что пришло, что должно, что можно заплатить; мост между этими тремя; инженерия на числах, которые существуют; идеи после инженерии. Концепт держит и решение, и место, где его построить. Покупка: стороны названы, объём назван. Обещания дохода нет.
+Public page no longer sells a $50 door and does not unfold consultation and pilot. Move: goal — volume procurement; cash table — what came in, what is due, what can be paid; bridge between these three; engineering on numbers that exist; ideas after engineering. Concept holds both the solution and the place to build it. Purchase: parties named, volume named. No yield promised.
 
-**2.9.4 движок:** лёгкие научные агенты (химия, энергетика, преобразователи, матмодели, обработка данных) в pure_vehicle; кассовая взаимность (cash_mutuality) — таблицы приходов/обязательств/к оплате, мост, партнёры через систему; слой надёжности — доминантные стороны подписчиков, флейки (не информируют и отступают) остаются снаружи, за ними не бегут. Гайд для билдера: `docs/BUILDER_ENGINE_ENHANCEMENT_EN.md`.
+**2.9.4 engine:** lightweight scientific agents (chemistry, energy, converters, math models, data processing) in pure_vehicle; cash mutuality (cash_mutuality) — tables of inflows / obligations / payable, bridge, partners through the system; reliability layer — dominant sides of subscribers, non-signalers stay outside. Builder guide: `docs/BUILDER_ENGINE_ENHANCEMENT_EN.md`.
 
-## Что это
+## What it is
 
+Site opens in Russian. EN and RU buttons switch all visible text. Internal function names and commands are not shown on the page.
 
-Сайт открывается по-русски. Кнопки EN и RU переключают весь видимый текст. Внутренние имена функций и команды на страницу не выводятся.
+From a situation an object is assembled (demo, contour, key). If it lands — it is a good. If not — we do not sell “another chat”.
 
-## Вес
+Three projects of one assembly, not seven products:
 
-Исходник в Git — около 21 МБ, 562 файла, около 94 тысяч строк. Папка на машине больше, потому что в `backend/data/requests` лежат локальные прогоны. Это не клиенты: 16 ноября 2026 тесты и скрипты (`Anna Kovaleva`, `Dmitry Orlov`, `PaidTest`, `Portfolio Test`, `Test`). В GitHub эти файлы не входят.
-
-Уникальные визиты сайта отсюда не видны: счётчика на странице нет, доступа к аналитике Vercel нет. Цифру не выдумываю.
-
-
-Из ситуации собирается объект (демо, контур, ключ). Если зашло — это товар. Если нет — не продаём «ещё чат».
-
-Три проекта одной сборки, не семь продуктов:
-
-| Проект | Работа |
+| Project | Work |
 |---|---|
-| **Финансы** | Рисуем показатели. Касса, понедельник, дыра. |
-| **Диптех** | Eval, полёт агента, рекурсивная спека. Контур работает. |
-| **Бренд** | Мир, в который хотят зайти. Дверь и комнаты. |
+| **Finance** | Draw indicators. Cash, Monday, gap. |
+| **Deep tech** | Eval, agent flight, recursive spec. Contour works. |
+| **Brand** | World one wants to enter. Door and rooms. |
 
-Слои того же потока: чипы (роботизация) · маркеты (воронка) · продажи (лёгкое «купить») · ценность.
+Layers of the same flow: chips (robotization) · markets (funnel) · sales (light “buy”) · value.
 
-Демо — платёжная дорога, не брошюра.
+Demo is a payment road, not a brochure.
 
 ---
 
-## Что продаём
+## What we sell
 
-Одна цена двери: **$50 Allo** / месяц. Directing — отдельно, один ход уже открытого контура. Хиты и Store бесплатно. Верхние комнаты остаются для рекурсии и спек. Доходность не обещаем. Ордеров на биржу из ядра нет.
+One door price: **$50 Allo** / month. Directing — separately, one move of an already open contour. Hits and Store free. Upper rooms remain for recursion and specs. No yield promised. No exchange orders from core.
 
-| SKU | Цена | Что входит | Что не входит |
+| SKU | Price | Included | Not included |
 |---|---|---|---|
-| **Allo** | **$50 / мес** | Дверь, чтение семи операций, грант запросов | Directing, файл рекурсии, сигналы, Main $2490 |
-| **Directing** | отдельно, разово | Один ход из двенадцати следствий | Не директолог и не рекламный кабинет |
-| **$100 / $490 / $1000 / $10 000** | верхние комнаты | Кастом спека, рекурсия, стандарт, автономный контур | Не базовая подписка |
-| **Metrix Access** | **3 290 ₽ / мес** | Прежняя рублёвая дверь | Сигналы |
-| **Custom spec pilot** | **45 000 ₽** | Именованная дыра, gate | Сигналы, доходность |
-| **Cross assist** | **80 000 ₽** | Поиск среди предложенных | Седьмой продукт |
-| **Main** | **$2490** | После названного пилота | Не входит в Allo |
+| **Allo** | **$50 / mo** | Door, reading of seven operations, request grant | Directing, recursion file, signals, Main $2490 |
+| **Directing** | separate, one-time | One move from twelve consequences | Not a directologist and not an ad cabinet |
+| **$100 / $490 / $1000 / $10 000** | upper rooms | Custom spec, recursion, standard, autonomous contour | Not base subscription |
+| **Main** | **$2490** | After named pilot | Not included in Allo |
 
-Оплата — Tribute. Имя и телефон не храним. Игровой пакет изолирован и не открывает дверь Allo.
+Payment — Tribute. Name and phone not stored. Game package is isolated and does not open the Allo door.
 
 ---
 
-## Поверхности
+## Surfaces
 
-| Поверхность | Где | Стек |
+| Surface | Where | Stack |
 |---|---|---|
-| Сайт | Vercel `public/` | статика HTML/CSS/JS |
+| Site | Vercel `public/` | static HTML/CSS/JS |
 | API | Railway | Python 3.12 · FastAPI |
-| Бот + Mini App `/tg/` | Railway, если задан `TELEGRAM_BOT_TOKEN` | long poll рядом с API |
-| Контуры (Client / Operator / Eval / Process / Cross) | `/app/contours/` и `/api/v1/contours/*` | JSON store в проде |
+| Bot + Mini App `/tg/` | Railway if `TELEGRAM_BOT_TOKEN` set | long poll next to API |
+| Contours (Client / Operator / Eval / Process / Cross) | `/app/contours/` and `/api/v1/contours/*` | JSON store in prod |
 
-Режимы сайта: Продукты · Консультация · **Слоты** (третий режим: именованный объект, не to-do) · Сборка заказа · Разговор продажи · Фандинг.
+Site modes: Products · Consultation · **Slots** (third mode: named object, not to-do) · Order assembly · Sales conversation · Funding.
 
-Бот: Разговор · Стор · CraftShift · Хит · Дверь · `/cross`.
+Bot: Conversation · Store · CraftShift · Hit · Door · `/cross`.
 
 ---
 
-## Пять контуров
+## Five contours
 
-| ID | Контур | В проде |
+| ID | Contour | In prod |
 |---|---|---|
-| C1 | Process OS — заявка → хозяин → SLA → понедельник. OutcomeContract до Stage 1 | да |
-| C2 | Eval Protocol (error / latency / cost / escalation) + Flight Recorder + kill-switch | да, eval на Access |
-| C3 | On-prem pipeline (audit → air-gap/RAG → resilience → ERP → handover) | да |
-| C4 | Compute broker (OpenAI-compatible proxy, маржа 40–60%) | флаг `ENABLE_COMPUTE_BROKER` (иначе 503) |
-| C5 | Cold chain / telemetry, proof-of-condition | флаг `ENABLE_COLD_CHAIN` |
+| C1 | Process OS — lead → owner → SLA → Monday. OutcomeContract before Stage 1 | yes |
+| C2 | Eval Protocol (error / latency / cost / escalation) + Flight Recorder + kill-switch | yes, eval on Access |
+| C3 | On-prem pipeline (audit → air-gap/RAG → resilience → ERP → handover) | yes |
+| C4 | Compute broker (OpenAI-compatible proxy, 40–60% margin) | flag `ENABLE_COMPUTE_BROKER` (else 503) |
+| C5 | Cold chain / telemetry, proof-of-condition | flag `ENABLE_COLD_CHAIN` |
 
-Локально: `docker-compose.local.yml` (API + Postgres + Redis + nginx). Прод Railway читает только `Dockerfile` + `railway.toml`.
+Local: `docker-compose.local.yml` (API + Postgres + Redis + nginx). Prod Railway reads only `Dockerfile` + `railway.toml`.
 
 ---
 
@@ -107,56 +96,56 @@ python -m backend.main
 - API: http://127.0.0.1:8787/
 - Docs: http://127.0.0.1:8787/docs
 - Health: http://127.0.0.1:8787/api/v1/health
-- Сайт: http://127.0.0.1:8787/app/
+- Site: http://127.0.0.1:8787/app/
 - Mini App: http://127.0.0.1:8787/tg/
 
 ```text
 POST /api/v1/process
-{ "industry": "ai-agencies", "business": "что ломается, своими словами…", "track": "all" }
+{ "industry": "ai-agencies", "business": "what breaks, in your words…", "track": "all" }
 
 POST /api/v1/contours/cross
-{ "text": "касса eval дверь" }
+{ "text": "cash eval door" }
 
 POST /api/v1/contours/eval/runs
 { "dataset_id": "ds_access_v1", "param_snapshot": { "engine": "orient-v1" } }
 ```
 
-Бот локально: `TELEGRAM_BOT_TOKEN=… python -m telegram_app.bot`
+Bot locally: `TELEGRAM_BOT_TOKEN=… python -m telegram_app.bot`
 
-Тесты: `pytest tests -q`
+Tests: `pytest tests -q`
 
-Деплой: push в `main`. Railway — API и бот. Vercel — `public/`. Автор коммита должен мапиться на GitHub-аккаунт `METRIXAI17` (noreply `297400418+METRIXAI17@users.noreply.github.com`), иначе Vercel на private-репо блокирует сборку. Подробности: `DEPLOY.md`.
+Deploy: push to `main`. Railway — API and bot. Vercel — `public/`. Commit author must map to GitHub account `METRIXAI17` (noreply `297400418+METRIXAI17@users.noreply.github.com`), otherwise Vercel on private repo blocks build. Details: `DEPLOY.md`.
 
 ---
 
-## Каркас репозитория
+## Repository frame
 
 ```
 metrix-ai/
-├── public/                 # Vercel: сайт, /tg Mini App, /store, /craft, /contours
+├── public/                 # Vercel: site, /tg Mini App, /store, /craft, /contours
 ├── backend/
 │   ├── main.py
 │   ├── contours/           # C1–C5, Cross, Heavy Launch, spiritual library + cash_mutuality
 │   ├── core/
 │   │   ├── pure_vehicle/   # IN → OUT → REALIZE, OPS-7, FREE-12, Allo + scientific_agents + harness
-│   │   └── …               # ориентация, store, door, Access, reliability
+│   │   └── …               # orientation, store, door, Access, reliability
 │   ├── paid/
 │   ├── api/routes/
-│   └── data/               # JSON store — секреты не коммитить
-├── telegram_app/           # бот
-├── robots/                 # paper по умолчанию: py -3 -m robots scan all
+│   └── data/               # JSON store — do not commit secrets
+├── telegram_app/           # bot
+├── robots/                 # paper by default: py -3 -m robots scan all
 ├── tests/
 ├── docs/
 ├── Dockerfile · railway.toml · vercel.json
 └── docker-compose.local.yml
 ```
 
-Ядро детерминированное: ориентация → зоны → финмодели → paid-core. LLM не обязателен. Не обещаем доходность и не шлём ордера на биржу.
+Core is deterministic: orientation → zones → fin models → paid-core. LLM is not required. No yield promised and no exchange orders from core.
 
-Ценз продукта (тот же метод, что в `scripts/_count_ideas.py`): **922** дискретных юнита · **269** py-файлов бэкенда · **~63k** строк ядра.
+Product census (same method as in `scripts/_count_ideas.py`): **922** discrete units · **269** py files of backend · **~63k** lines of core.
 
 ---
 
 ## License
 
-Personal-use, non-commercial — см. `LICENSE`. Коммерция только по отдельной лицензии у Karim Metrix.
+Personal-use, non-commercial — see `LICENSE`. Commercial use only under separate license from Karim Metrix.
