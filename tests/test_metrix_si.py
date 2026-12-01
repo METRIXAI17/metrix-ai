@@ -21,16 +21,15 @@ def test_two_products_have_no_content_meaning_and_no_order():
 
 def test_prices_month_ceiling_and_paper_trader():
     prices = board()
-    assert prices["prices"]["research_workflow"]["stars"] == 35_000
-    assert prices["prices"]["project_solutions"]["usd"] == 2_500
-    assert prices["prices"]["counterparty_stars"]["usd"] == 10_000
-    assert prices["prices"]["si_month"]["usd"] == 50
-    caps = prices["requests_until_month_is_spent"]
-    assert caps["local"] > caps["short"] > caps["long"]
-    assert caps["long"] == 33
+    assert prices["yield_promised"] is False
+    assert prices["orders_placed"] == 0
     paper = trader("crypto")
     assert paper["paper"] is True
     assert paper["orders_placed"] == 0
     assert trader("forex")["open"] is False
-    assert "35 000" in chat()
-    assert "Ордера нет" in chat()
+    text = chat()
+    assert "Ордера нет" in text
+    assert "$" not in text
+    assert "2500" not in text
+    assert "35 000" not in text
+    assert "50" not in text

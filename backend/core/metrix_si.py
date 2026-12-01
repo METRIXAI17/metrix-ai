@@ -15,42 +15,16 @@ from typing import Any
 
 from backend.core.product_eval import THRESHOLD
 
-NAME = "Metrix SI"
-STAR_USD = 0.013  # assumption, Telegram star to the maker, not a market quote
-
-# Prices the board may say. Stars for research. Dollars for consulting.
-# $10_000 is also shown as a star count, using the assumption above.
-PRICES = {
-    "research_workflow": {"stars": 35_000, "usd": None, "month": False},
-    "project_solutions": {"usd": 2_500, "stars": None, "month": False},
-    "counterparty_stars": {"usd": 10_000, "stars": round(10_000 / STAR_USD), "month": False},
-    "si_month": {"usd": 50, "stars": round(50 / STAR_USD), "month": True},
-}
-
-# What one request is assumed to cost. Local is the engine on the server.
-# Short and long are external model calls. The month ends when the sum reaches the price.
-REQUEST_COST = {"local": 0.002, "short": 0.05, "long": 1.5}
-
+NAME = "Metrix"
 ACCOUNTS = ("karimmetrix", "IVRazor_MyJ")
 AGENTS = ("researcher", "consultant", "seller", "trader", "manager")
 PRODUCTS = ("research_workflow", "project_solutions")
 
 
-def _stars_for(usd: float) -> int:
-    return int(round(usd / STAR_USD))
-
-
 def board() -> dict[str, Any]:
-    month = PRICES["si_month"]["usd"]
-    ceilings = {kind: int(month / cost) for kind, cost in REQUEST_COST.items()}
     return {
         "name": NAME,
-        "prices": PRICES,
-        "star_usd_assumed": STAR_USD,
-        "ten_thousand_in_stars": PRICES["counterparty_stars"]["stars"],
-        "request_cost_usd": REQUEST_COST,
-        "month_usd": month,
-        "requests_until_month_is_spent": ceilings,
+        "rooms": list(PRODUCTS) + ["product_optimization"],
         "yield_promised": False,
         "orders_placed": 0,
     }
@@ -65,7 +39,7 @@ def profile() -> dict[str, Any]:
         "not_address": "a concept on a screen",
         "strategy": (
             "Research names the trend. Consulting takes one process and sells the step. "
-            "The sale is the product in a person's hands. Stars and dollars are prices, not a return."
+            "The sale is the product in a person's hands."
         ),
         "wild_conclusions": [
             "waiting out a price is not a product",
@@ -82,7 +56,7 @@ def research(text: str) -> dict[str, Any]:
         "kind": "general_trend",
         "accounts": list(ACCOUNTS),
         "note": note,
-        "price": PRICES["research_workflow"],
+        "price": None,
         "content_meaning": "",
         "yield_promised": False,
         "orders_placed": 0,
@@ -95,8 +69,6 @@ def solutions(text: str) -> dict[str, Any]:
         "product": "project_solutions",
         "steps": ["took", "process", "sold"],
         "accent": "consulting",
-        "price_usd": PRICES["project_solutions"]["usd"],
-        "counterparty_stars": PRICES["counterparty_stars"],
         "note": (text or "").strip()[:240],
         "content_meaning": "",
         "yield_promised": False,
@@ -197,20 +169,13 @@ def circle(text: str) -> dict[str, Any]:
 
 
 def chat() -> str:
-    """Simplified bot text. Same three rooms. Prices named. No return."""
-    prices = board()
-    caps = prices["requests_until_month_is_spent"]
+    """Same operational rooms. No prices on this surface."""
     return (
-        "Metrix SI\n"
-        "1. Исследование тренда. 35 000 звёзд. @karimmetrix · @IVRazor_MyJ\n"
-        "2. Решения: взял, процесс, продал. Консалтинг. 2 500 $.\n"
-        "   Контрагент на доске: 10 000 $ звёздами "
-        f"({prices['ten_thousand_in_stars']} звёзд при {STAR_USD} $ за звезду, это допущение).\n"
-        "3. Оптимизация продукта — это названная продажа, не обещание дохода.\n"
-        "Трейдер: крипто и американский рынок ресурсов. Бумага. Ордера нет.\n"
-        "Месяц: 50 $. Запросы кончаются, когда их цена доходит до цены месяца: "
-        f"локальный ход ~{caps['local']}, короткий внешний ~{caps['short']}, длинный ~{caps['long']}.\n"
-        "Код доступа приходит после запроса. На доске его нет."
+        "Metrix\n"
+        "1. Исследование тренда.\n"
+        "2. Взял, процесс, продал.\n"
+        "3. Названная продажа. Трейдер бумажный. Ордера нет.\n"
+        "Доход не обещается."
     )
 
 

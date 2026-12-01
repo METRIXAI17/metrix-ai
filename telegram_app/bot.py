@@ -1140,14 +1140,6 @@ def handle_text(api: BotAPI, chat_id: int, text: str, webapp: str) -> None:
         api.send(chat_id, "Хиты · Флагман · Web3 Store · Тарифы.", markup=main_keyboard(), html=False)
         return
 
-    if raw.lower() in ("/si", "si", "метрикс си", "metrix si"):
-        from backend.core.metrix_si import chat, circle
-
-        wave = circle(raw)
-        code = (wave.get("code") or {}).get("code") or ""
-        api.send(chat_id, f"{chat()}\n\nКод: {code}\nТот же код открывает три режима в боте и в приложении.")
-        return
-
     if raw.lower() in ("pack", "/pack", "конверт", "convert"):
         from backend.core.memo_convert import MemoConvertEngine
         from backend.core.orientation_engine import OrientationEngine
@@ -1464,10 +1456,10 @@ def main() -> int:
     print("bot", uname, "webapp", webapp)
     if not me.get("ok"):
         return 1
-    if uname.lower() != texts.USERNAME.lower():
+    if uname.lower() not in {texts.USERNAME.lower(), "metrixsibot"}:
         print(
-            f"refusing @{uname}; expected @{texts.USERNAME}. "
-            "Set TELEGRAM_BOT_TOKEN to the @karimmetrixbot token."
+            f"refusing @{uname}; expected @{texts.USERNAME} or @metrixsibot. "
+            "Set TELEGRAM_BOT_TOKEN to that bot."
         )
         return 1
     bootstrap(api, webapp)

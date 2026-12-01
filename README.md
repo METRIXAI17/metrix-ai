@@ -1,6 +1,6 @@
-# Metrix SI
+# Metrix AI (KARIM METRIX)
 
-**v2.9.4 · Metrix SI · исследование 35 000 звёзд · консалтинг 2 500 $ · месяц 50 $ · 2026-12-01**
+**v2.9.4 · operational analytical system · 2026-12-01**
 
 One move. Goal — volume procurement. Not a chat and not a priced door.
 
