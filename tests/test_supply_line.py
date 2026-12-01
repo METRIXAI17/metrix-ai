@@ -52,3 +52,27 @@ def test_pipeline_attaches_the_line():
     assert line["orders_placed"] == 0
     assert line["yield_promised"] is False
     assert "operational_analytics" in out
+
+
+def test_the_engine_itself_carries_the_supply():
+    from backend.core.operational_analytics import OperationalAnalyticsEngine
+
+    engine = OperationalAnalyticsEngine()
+    result = engine.run(
+        business_text="Оптимизация продукта: химия, партнёр, пришло 400, должно 100, можно 300.",
+        industry_id="expert-services",
+        orientation={"scores": {}, "frame": {"axes": {}}, "parameter_map": {"params": {}, "missing": []}},
+        idea_title="Поставка",
+        vvi=0.4,
+        er=0.4,
+        rrc=0.4,
+        health=0.5,
+        info_roi=1.0,
+    )
+    data = result.to_dict()
+    assert data["supply"]["practice"]["opens"] == "devices"
+    assert data["supply"]["yield_promised"] is False
+    assert data["supply"]["orders_placed"] == 0
+    assert data["reduced_to_request"]["supply"]["bridge"]["open"] is True
+    assert any(row["param_name"] == "supply_route" for row in data["constructors"])
+    assert any(row.get("source") == "engine.supply" for row in data["demo_ideas"])

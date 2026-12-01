@@ -52,6 +52,7 @@ from typing import Any
 
 from backend.core.metrics import compute_core_metrics
 from backend.core.pragma_phenomena import evaluate_pragma_phenomena
+from backend.core.supply_line import compute as compute_supply
 from backend.zones.product_sol import IDEA_SEEDS
 
 
@@ -166,6 +167,7 @@ class OAEResult:
     # slots for future blocks
     paid_hook: dict[str, Any]
     generative_hook: dict[str, Any]
+    supply: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -182,6 +184,7 @@ class OAEResult:
             "processing_logic": self.processing_logic,
             "metrics_delta": self.metrics_delta,
             "summary": self.summary,
+            "supply": self.supply,
             "paid_hook": self.paid_hook,
             "generative_hook": self.generative_hook,
         }
@@ -231,9 +234,10 @@ class OperationalAnalyticsEngine:
         success_card = success_card or {}
         sys_f = system_features or {}
         influence = success_card.get("influence") or {}
+        supply = compute_supply(business_text)
 
         # ── 1. Constructors from vague/undefined ─────────────────────────
-        constructors = self._build_constructors(missing, params, vvi, axes)
+        constructors = self._build_constructors(missing, params, vvi, axes, supply)
 
         # ── 2. Assemble embedding ────────────────────────────────────────
         emb = self._assemble_embedding(
@@ -279,7 +283,7 @@ class OperationalAnalyticsEngine:
 
         # ── 8. Reduce back to request ────────────────────────────────────
         reduced = self._reduce_to_request(
-            business_text, idea_title, deep, abstract, answer_shift, ricochet
+            business_text, idea_title, deep, abstract, answer_shift, ricochet, supply
         )
 
         # ── 9. Demo ideas (portfolio + abstract flyouts) ─────────────────
@@ -291,6 +295,7 @@ class OperationalAnalyticsEngine:
             decision_mode,
             reduced,
             portfolio_ideas=portfolio_ideas,
+            supply=supply,
         )
 
         # ── 10. Metrics delta after OAE ──────────────────────────────────
@@ -355,7 +360,8 @@ class OperationalAnalyticsEngine:
             f"embed_norm={emb.norm:.3f}, abstract={len(abstract)}, "
             f"ricochet_events={ricochet.get('events_count', 0)}, "
             f"shift={answer_shift.get('magnitude', 0):.3f}, "
-            f"demo_ideas={len(demo_ideas)}."
+            f"demo_ideas={len(demo_ideas)}, "
+            f"supply={supply.get('practice', {}).get('opens', 'none')}."
         )
 
         return OAEResult(
@@ -371,6 +377,7 @@ class OperationalAnalyticsEngine:
             processing_logic=logic,
             metrics_delta=metrics_delta,
             summary=summary,
+            supply=supply,
             paid_hook=paid_hook,
             generative_hook=generative_hook,
         )
@@ -383,6 +390,7 @@ class OperationalAnalyticsEngine:
         params: dict[str, float],
         vvi: float,
         axes: dict[str, float],
+        supply: dict[str, Any] | None = None,
     ) -> list[ConstructorSlot]:
         """
         Vague/undefined → constructor slots.
@@ -429,6 +437,28 @@ class OperationalAnalyticsEngine:
                     openness=round(min(1.0, vvi), 4),
                     inject_dims=self._form_inject("open_manifold", axes, vvi),
                     note="High VVI without named missing — open manifold constructor",
+                )
+            )
+        line = supply or {}
+        route = str(line.get("route") or "")
+        if route:
+            slots.append(
+                ConstructorSlot(
+                    param_name="supply_route",
+                    form_type="value_pipeline",
+                    openness=0.2 if line.get("opened") else 0.8,
+                    inject_dims=self._form_inject("value_pipeline", axes, 0.6),
+                    note=f"Supply route {route}. Opens {line.get('practice', {}).get('opens', 'none')}. No yield.",
+                )
+            )
+        if (line.get("bridge") or {}).get("open"):
+            slots.append(
+                ConstructorSlot(
+                    param_name="supply_bridge",
+                    form_type="bound_shell",
+                    openness=0.15,
+                    inject_dims=self._form_inject("bound_shell", axes, 0.4),
+                    note="Bridge is in, due, payable. Not a day rate.",
                 )
             )
         return slots
@@ -792,6 +822,7 @@ class OperationalAnalyticsEngine:
         abstract: list[AbstractCoordinate],
         shift: dict[str, Any],
         ricochet: dict[str, Any],
+        supply: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Сжимает deep-layer обратно в ответ, привязанный к запросу."""
         snippet = business_text.strip().replace("\n", " ")
@@ -824,6 +855,7 @@ class OperationalAnalyticsEngine:
                 )
             ),
             "answer_shift_applied": shift.get("direction"),
+            "supply": supply or {},
         }
 
     # ── 9. Demo ideas ────────────────────────────────────────────────────
@@ -837,6 +869,7 @@ class OperationalAnalyticsEngine:
         decision_mode: str,
         reduced: dict[str, Any],
         portfolio_ideas: list[dict[str, Any]] | None = None,
+        supply: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """
         Multi-idea list for ops success.
@@ -915,6 +948,21 @@ class OperationalAnalyticsEngine:
         for i, idea in enumerate(ideas, start=1):
             idea["rank"] = i
             idea["is_primary"] = i == 1
+
+        line = supply or {}
+        opens = (line.get("practice") or {}).get("opens")
+        if opens and opens != "none" and len(ideas) < 12:
+            ideas.append(
+                {
+                    "rank": len(ideas) + 1,
+                    "title": line.get("route") or opens,
+                    "kind": opens,
+                    "source": "engine.supply",
+                    "is_primary": False,
+                    "yield_promised": False,
+                    "orders_placed": 0,
+                }
+            )
 
         return ideas
 
