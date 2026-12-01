@@ -48,13 +48,14 @@ def test_hits_and_private():
 
     kb = main_keyboard()["keyboard"]
     labels = [cell["text"] for row in kb for cell in row]
-    assert labels == ["Консультации", "Приватка", "Боты и ядра", "Профиль"]
+    assert labels == ["Консультации", "Приватка", "Боты и ядра", "Профиль", "Люкс"]
     nav = nav_inline("https://metrix-ai.vercel.app/tg/")
     flat = str(nav)
     assert "m:consult" in flat
     assert "m:private" in flat
     assert "m:work" in flat
     assert "m:profile" in flat
+    assert "m:lux" in flat
     h = format_hit(weekly_hit(0))
     assert "не сигнальный ассистент" in h
     assert "Мувики, которые заслужили данные" in h

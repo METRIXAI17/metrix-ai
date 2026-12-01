@@ -107,6 +107,7 @@ def main_keyboard() -> dict:
         "keyboard": [
             [{"text": texts.MENU_CONSULT}, {"text": texts.MENU_PRIVATE}],
             [{"text": texts.MENU_WORK}, {"text": texts.MENU_PROFILE}],
+            [{"text": texts.MENU_LUX}],
         ],
         "resize_keyboard": True,
         "one_time_keyboard": False,
@@ -144,6 +145,7 @@ def nav_inline(webapp: str, *, extra: list | None = None) -> dict:
             {"text": "Боты и ядра", "callback_data": "m:work"},
             {"text": "Профиль", "callback_data": "m:profile"},
         ],
+        [{"text": "Люкс", "callback_data": "m:lux"}],
         [{"text": "Фриланс · изолирован", "callback_data": "m:freelance"}],
         [{"text": "X · @karimmetrix", "url": "https://x.com/karimmetrix"}],
     ]
@@ -735,6 +737,23 @@ def show_work(api: BotAPI, chat_id: int, webapp: str) -> None:
     api.send(chat_id, work_intro(), markup=nav_inline(webapp, extra=extra))
 
 
+def show_lux(api: BotAPI, chat_id: int, webapp: str) -> None:
+    from telegram_app.catalog import pay_button
+
+    api.send(
+        chat_id,
+        "<b>Люкс</b>\nРесерч. Улучшение процесса. Возможности продаж.",
+        markup=nav_inline(
+            webapp,
+            extra=[
+                [pay_button("lux_research")],
+                [pay_button("lux_process")],
+                [pay_button("lux_sales")],
+            ],
+        ),
+    )
+
+
 def show_profile(api: BotAPI, chat_id: int, webapp: str) -> None:
     from backend.core.access import is_entitled
     from telegram_app.catalog import format_profile, pay_button, tribute_board
@@ -751,18 +770,7 @@ def show_profile(api: BotAPI, chat_id: int, webapp: str) -> None:
     ]
     body = format_profile(sessions.load(chat_id), ent) + "\n\n" + tribute_board()
     api.send(chat_id, body, markup=nav_inline(webapp, extra=extra))
-    api.send(
-        chat_id,
-        "<b>Люкс</b>\nРесерч. Улучшение процесса. Возможности продаж.",
-        markup=nav_inline(
-            webapp,
-            extra=[
-                [pay_button("lux_research")],
-                [pay_button("lux_process")],
-                [pay_button("lux_sales")],
-            ],
-        ),
-    )
+    show_lux(api, chat_id, webapp)
 
 
 def _door_of(chat_id: int, brief: str = "", room: str = "talk") -> str:
@@ -882,6 +890,9 @@ def dispatch_menu(api: BotAPI, chat_id: int, action: str, webapp: str) -> None:
     if action == "profile":
         show_profile(api, chat_id, webapp)
         return
+    if action == "lux":
+        show_lux(api, chat_id, webapp)
+        return
     if action == "tariffs":
         show_tariffs(api, chat_id, webapp)
         return
@@ -959,6 +970,7 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
             "consult": "consult",
             "work": "work",
             "profile": "profile",
+            "lux": "lux",
             "tariffs": "tariffs",
             "check": "check",
             "bots": "bots",
