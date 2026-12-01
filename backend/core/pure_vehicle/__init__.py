@@ -18,6 +18,13 @@ from backend.core.pure_vehicle.sandbox import close_sandbox, release_line
 from backend.core.pure_vehicle.traction import pull, pull_brief
 from backend.core.pure_vehicle.vision import run_vision
 from backend.core.pure_vehicle.terminal import constructor
+from backend.core.pure_vehicle.scientific_agents import (
+    ScientificAgent,
+    run_scientific_pipeline,
+    scientific_harness,
+    scientific_terminal_hook,
+)
+from backend.core.pure_vehicle.harness import harness, read_note
 
 __all__ = [
     "FREE12",
@@ -41,4 +48,10 @@ __all__ = [
     "science_base",
     "self_improve",
     "separated_circle",
+    "ScientificAgent",
+    "run_scientific_pipeline",
+    "scientific_harness",
+    "scientific_terminal_hook",
+    "harness",
+    "read_note",
 ]
