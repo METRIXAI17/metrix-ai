@@ -19,8 +19,8 @@ def stars_from_usd(usd: float) -> int:
     return int(round(float(usd) / STAR_USD))
 
 
-# Mass line keeps the old dollar tags that stood next to the ruble prices.
-# Luxury line is the new dollar list, counted in the same stars.
+# One star count for the whole luxury line. The larger invoices did not open.
+LUX_STARS = stars_from_usd(500)
 OFFERS: dict[str, dict[str, Any]] = {
     "files": {
         "id": "files",
@@ -57,26 +57,23 @@ OFFERS: dict[str, dict[str, Any]] = {
     "lux_research": {
         "id": "lux_research",
         "line": "lux",
-        "usd": 500,
-        "stars": stars_from_usd(500),
+        "stars": LUX_STARS,
         "name": "Ресерч",
-        "blurb": "Исследование. 500 $ звёздами.",
+        "blurb": "Исследование.",
     },
     "lux_process": {
         "id": "lux_process",
         "line": "lux",
-        "usd": 2500,
-        "stars": stars_from_usd(2500),
+        "stars": LUX_STARS,
         "name": "Улучшение процесса",
-        "blurb": "Улучшение бизнес-процесса. 2500 $ звёздами.",
+        "blurb": "Улучшение бизнес-процесса.",
     },
     "lux_sales": {
         "id": "lux_sales",
         "line": "lux",
-        "usd": 5000,
-        "stars": stars_from_usd(5000),
+        "stars": LUX_STARS,
         "name": "Возможности продаж",
-        "blurb": "Исследование возможностей продаж. 5000 $ звёздами.",
+        "blurb": "Исследование возможностей продаж.",
     },
 }
 
@@ -112,9 +109,8 @@ def paradigm() -> str:
         "Процесс развития — перенятие узлов. "
         "Приватка — перенятие скилов. "
         "Боты и ядра — путь денег и проработка одного момента.\n\n"
-        "2. Люкс. Ресерч — 500 $ звёздами. "
-        "Улучшение бизнес-процесса — 2500 $ звёздами. "
-        "Исследование возможностей продаж — 5000 $ звёздами.\n\n"
+        "2. Люкс. Ресерч, улучшение бизнес-процесса, исследование возможностей продаж. "
+        "Одна цена, только звёзды.\n\n"
         f"Пересчёт: 1 звезда = {STAR_USD} $ на стороне бота. "
         "Доход не обещается."
     )

@@ -5,11 +5,13 @@ from telegram_app.catalog import OFFERS, invoice_args, paradigm, stars_board, st
 
 def test_luxury_and_mass_are_stars_and_the_invoice_is_direct():
     assert stars_from_usd(500) == 38462
-    assert stars_from_usd(2500) == 192308
-    assert stars_from_usd(5000) == 384615
     assert OFFERS["lux_research"]["stars"] == 38462
-    assert OFFERS["lux_process"]["stars"] == 192308
-    assert OFFERS["lux_sales"]["stars"] == 384615
+    assert OFFERS["lux_process"]["stars"] == 38462
+    assert OFFERS["lux_sales"]["stars"] == 38462
+    board = stars_board()
+    assert "500 $" not in board
+    assert "2500" not in board
+    assert "5000" not in board
     assert OFFERS["private"]["stars"] == stars_from_usd(12)
     assert "₽" not in stars_board()
     assert "Tribute" not in paradigm()
