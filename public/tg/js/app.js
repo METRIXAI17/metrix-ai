@@ -974,7 +974,7 @@
       esc(tick) +
       "</p></article>" +
       "<p class='lead'>Две линии. Звёзды. Счёт выставляет бот.</p>" +
-      '<article class="card"><h3>Массмаркет</h3><p>Консультации — общие вопросы. Процесс развития — перенятие узлов. Приватка — перенятие скилов. Боты и ядра — путь денег и один момент.</p></article>' +
+      '<article class="card"><h3>Массмаркет</h3><p>Консультации, приватка, боты и ядра. Каждое — 3846 ★.</p></article>' +
       '<article class="card"><h3>Люкс</h3><p>Ресерч, улучшение процесса, возможности продаж. Каждое — 38462 ★.</p></article>' +
       '<div class="row"><a class="btn btn-primary" href="https://t.me/metrixsibot" target="_blank" rel="noopener">Открыть бота</a></div>' +
       "</section>"

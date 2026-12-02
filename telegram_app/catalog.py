@@ -19,21 +19,20 @@ def stars_from_usd(usd: float) -> int:
     return int(round(float(usd) / STAR_USD))
 
 
-# One star count for the whole luxury line. The larger invoices did not open.
+# Whole stars for $50. 50 / 0.013 is 3846.15, so the invoice is 3846, not a fraction.
+STANDARD_STARS = stars_from_usd(50)
 LUX_STARS = stars_from_usd(500)
 OFFERS: dict[str, dict[str, Any]] = {
     "files": {
         "id": "files",
         "line": "mass",
-        "usd": 19,
-        "stars": stars_from_usd(19),
+        "stars": STANDARD_STARS,
         "name": "Консультации",
         "blurb": "Общие вопросы.",
     },
     "nodes": {
         "id": "nodes",
         "line": "mass",
-        "usd": 39,
         "stars": stars_from_usd(39),
         "name": "Процесс развития",
         "blurb": "Перенятие узлов.",
@@ -41,16 +40,14 @@ OFFERS: dict[str, dict[str, Any]] = {
     "private": {
         "id": "private",
         "line": "mass",
-        "usd": 12,
-        "stars": stars_from_usd(12),
+        "stars": STANDARD_STARS,
         "name": "Приватка",
         "blurb": "Перенятие скилов.",
     },
     "dev": {
         "id": "dev",
         "line": "mass",
-        "usd": 39,
-        "stars": stars_from_usd(39),
+        "stars": STANDARD_STARS,
         "name": "Боты и ядра",
         "blurb": "Путь денег и проработка одного момента.",
     },
@@ -111,7 +108,6 @@ def paradigm() -> str:
         "Боты и ядра — путь денег и проработка одного момента.\n\n"
         "2. Люкс. Ресерч, улучшение бизнес-процесса, исследование возможностей продаж. "
         "Одна цена, только звёзды.\n\n"
-        f"Пересчёт: 1 звезда = {STAR_USD} $ на стороне бота. "
         "Доход не обещается."
     )
 
@@ -126,7 +122,31 @@ def stars_board() -> str:
     return "\n".join(lines).strip()
 
 
+def support_text() -> str:
+    return (
+        "<b>Поддержка</b>\n"
+        "Вопросы по оплате пиши в этот бот командой /paysupport. "
+        "Так устроено у Telegram: отдельный бот поддержки для звёзд не нужен.\n"
+        "Напиши, что купил и что пошло не так."
+    )
+
+
+def refund_text(has_charge: bool) -> str:
+    if has_charge:
+        return (
+            "<b>Возврат</b>\n"
+            "Последняя оплата в этом чате найдена. Нажми кнопку ещё раз, "
+            "если хочешь вернуть звёзды на свой баланс."
+        )
+    return (
+        "<b>Возврат</b>\n"
+        "В этом чате ещё нет оплаты, которую бот может вернуть. "
+        "Если платил — напиши /paysupport: что купил и когда."
+    )
+
+
 def tribute_board() -> str:
+    return stars_board()
     return stars_board()
 
 

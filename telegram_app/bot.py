@@ -108,6 +108,7 @@ def main_keyboard() -> dict:
             [{"text": texts.MENU_CONSULT}, {"text": texts.MENU_PRIVATE}],
             [{"text": texts.MENU_WORK}, {"text": texts.MENU_PROFILE}],
             [{"text": texts.MENU_LUX}],
+            [{"text": texts.MENU_SUPPORT}, {"text": texts.MENU_REFUND}],
         ],
         "resize_keyboard": True,
         "one_time_keyboard": False,
@@ -146,6 +147,10 @@ def nav_inline(webapp: str, *, extra: list | None = None) -> dict:
             {"text": "Профиль", "callback_data": "m:profile"},
         ],
         [{"text": "Люкс", "callback_data": "m:lux"}],
+        [
+            {"text": "Поддержка", "callback_data": "m:support"},
+            {"text": "Возврат", "callback_data": "m:refund"},
+        ],
         [{"text": "Фриланс · изолирован", "callback_data": "m:freelance"}],
         [{"text": "X · @karimmetrix", "url": "https://x.com/karimmetrix"}],
     ]
@@ -737,6 +742,38 @@ def show_work(api: BotAPI, chat_id: int, webapp: str) -> None:
     api.send(chat_id, work_intro(), markup=nav_inline(webapp, extra=extra))
 
 
+def show_support(api: BotAPI, chat_id: int, webapp: str) -> None:
+    from telegram_app.catalog import support_text
+
+    api.send(chat_id, support_text(), markup=nav_inline(webapp))
+
+
+def show_refund(api: BotAPI, chat_id: int, webapp: str) -> None:
+    from telegram_app.catalog import refund_text
+
+    charge = (sessions.load(chat_id).get("last_charge") or "").strip()
+    extra = [[{"text": "Вернуть звёзды", "callback_data": "refund:go"}]] if charge else None
+    api.send(chat_id, refund_text(bool(charge)), markup=nav_inline(webapp, extra=extra))
+
+
+def _refund_last(api: BotAPI, chat_id: int, user_id: int) -> None:
+    charge = (sessions.load(chat_id).get("last_charge") or "").strip()
+    if not charge:
+        show_refund(api, chat_id, "")
+        return
+    sent = api.call(
+        "refundStarPayment",
+        user_id=user_id,
+        telegram_payment_charge_id=charge,
+    )
+    if sent.get("ok"):
+        sessions.set_mode(chat_id, sessions.load(chat_id).get("mode") or "idle", last_charge="")
+        api.send(chat_id, "Звёзды возвращены на баланс того, кто платил.")
+        return
+    err = sent.get("description") or sent.get("error") or "возврат не прошёл"
+    api.send(chat_id, f"Возврат не прошёл. {err}", html=False)
+
+
 def show_lux(api: BotAPI, chat_id: int, webapp: str) -> None:
     from telegram_app.catalog import pay_button
 
@@ -893,6 +930,12 @@ def dispatch_menu(api: BotAPI, chat_id: int, action: str, webapp: str) -> None:
     if action == "lux":
         show_lux(api, chat_id, webapp)
         return
+    if action == "support":
+        show_support(api, chat_id, webapp)
+        return
+    if action == "refund":
+        show_refund(api, chat_id, webapp)
+        return
     if action == "tariffs":
         show_tariffs(api, chat_id, webapp)
         return
@@ -960,6 +1003,9 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
             err = (sent.get("description") or sent.get("error") or "счёт не ушёл")
             api.send(chat_id, f"Счёт не открылся. {err}", html=False)
         return
+    if data == "refund:go":
+        _refund_last(api, chat_id, int(from_user.get("id") or chat_id))
+        return
     if data.startswith("m:"):
         action = {
             "life": "flagship",
@@ -971,6 +1017,8 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
             "work": "work",
             "profile": "profile",
             "lux": "lux",
+            "support": "support",
+            "refund": "refund",
             "tariffs": "tariffs",
             "check": "check",
             "bots": "bots",
@@ -1473,9 +1521,17 @@ def handle_update(api: BotAPI, upd: dict, webapp: str) -> None:
     msg = upd.get("message") or upd.get("edited_message") or {}
     if msg.get("successful_payment"):
         sp = msg["successful_payment"]
+        chat_id = msg["chat"]["id"]
+        charge = str(sp.get("telegram_payment_charge_id") or "")
+        sessions.set_mode(
+            chat_id,
+            sessions.load(chat_id).get("mode") or "idle",
+            last_charge=charge,
+            last_payload=str(sp.get("invoice_payload") or ""),
+        )
         api.call(
             "sendMessage",
-            chat_id=msg["chat"]["id"],
+            chat_id=chat_id,
             text=f"Оплата принята. Это про внедрение, не про «ещё доступ». · {sp.get('invoice_payload')}",
         )
         return

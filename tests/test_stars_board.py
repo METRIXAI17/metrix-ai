@@ -12,7 +12,10 @@ def test_luxury_and_mass_are_stars_and_the_invoice_is_direct():
     assert "500 $" not in board
     assert "2500" not in board
     assert "5000" not in board
-    assert OFFERS["private"]["stars"] == stars_from_usd(12)
+    assert OFFERS["files"]["stars"] == 3846
+    assert OFFERS["private"]["stars"] == 3846
+    assert OFFERS["dev"]["stars"] == 3846
+    assert "0.013" not in stars_board()
     assert "₽" not in stars_board()
     assert "Tribute" not in paradigm()
     payload = invoice_args("lux_research")
