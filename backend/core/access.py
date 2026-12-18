@@ -174,6 +174,12 @@ def _owner_ids() -> set[str]:
     return {p.strip() for p in raw.split(",") if p.strip().isdigit()}
 
 
+def is_owner(raw: str | int | None) -> bool:
+    if raw is None or str(raw).strip() == "":
+        return False
+    return str(raw).strip() in _owner_ids()
+
+
 def _is_owner_subject(subject: str) -> bool:
     for oid in _owner_ids():
         if hmac.compare_digest(subject_hash(oid), subject):

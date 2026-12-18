@@ -33,7 +33,7 @@ OFFERS: dict[str, dict[str, Any]] = {
     "nodes": {
         "id": "nodes",
         "line": "mass",
-        "stars": stars_from_usd(39),
+        "stars": STANDARD_STARS,
         "name": "Процесс развития",
         "blurb": "Перенятие узлов.",
     },
@@ -54,21 +54,21 @@ OFFERS: dict[str, dict[str, Any]] = {
     "lux_research": {
         "id": "lux_research",
         "line": "lux",
-        "stars": LUX_STARS,
+        "stars": STANDARD_STARS,
         "name": "Ресерч",
         "blurb": "Исследование.",
     },
     "lux_process": {
         "id": "lux_process",
         "line": "lux",
-        "stars": LUX_STARS,
+        "stars": STANDARD_STARS,
         "name": "Улучшение процесса",
         "blurb": "Улучшение бизнес-процесса.",
     },
     "lux_sales": {
         "id": "lux_sales",
         "line": "lux",
-        "stars": LUX_STARS,
+        "stars": STANDARD_STARS,
         "name": "Возможности продаж",
         "blurb": "Исследование возможностей продаж.",
     },
@@ -82,7 +82,7 @@ def price_line(offer_id: str) -> str:
 
 def pay_button(offer_id: str) -> dict[str, str]:
     row = OFFERS[offer_id]
-    return {"text": f"{row['name']} · {row['stars']} ★", "callback_data": f"stars:{offer_id}"}
+    return {"text": f"Войти · {row['stars']} ★", "callback_data": f"stars:{offer_id}"}
 
 
 def invoice_args(offer_id: str) -> dict[str, Any]:
@@ -100,14 +100,9 @@ def invoice_args(offer_id: str) -> dict[str, Any]:
 
 def paradigm() -> str:
     return (
-        "Цена больше не в рублях. Две линии, обе в звёздах. "
-        "Счёт выставляет сам бот.\n\n"
-        "1. Массмаркет. Консультации — общие вопросы. "
-        "Процесс развития — перенятие узлов. "
-        "Приватка — перенятие скилов. "
-        "Боты и ядра — путь денег и проработка одного момента.\n\n"
-        "2. Люкс. Ресерч, улучшение бизнес-процесса, исследование возможностей продаж. "
-        "Одна цена, только звёзды.\n\n"
+        "Одна цена: 3846 ★. Это $50.\n"
+        "Счёт выставляет бот.\n"
+        "Консультация, приватка, боты — одна дверь.\n"
         "Доход не обещается."
     )
 
@@ -285,6 +280,9 @@ def format_profile(session: dict[str, Any], entitled: dict[str, Any]) -> str:
     sku = entitled.get("sku") or "нет"
     tier = entitled.get("tier") or "free"
     ok = "есть" if entitled.get("ok") else "нет"
+    tail = "Одна цена: 3846 ★ ($50)."
+    if entitled.get("tier") == "owner":
+        tail = "Ты внутри. Счёт себе не выставляется."
     return (
         "<b>Профиль</b>\n"
         f"Дверь: <code>{_esc(door)}</code>\n"
@@ -292,5 +290,5 @@ def format_profile(session: dict[str, Any], entitled: dict[str, Any]) -> str:
         f"Режим консультации: {_esc(mode)}\n"
         f"Доступ: {_esc(tier)} · {ok}\n"
         f"Тариф в записи: {_esc(sku)}\n\n"
-        "Оплата — три категории Tribute: разраб, приватка, готовые файлы."
+        + tail
     )

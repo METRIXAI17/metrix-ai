@@ -102,12 +102,18 @@ def webapp_open(webapp: str, view: str = "") -> str:
     return url
 
 
+def _is_owner(chat_id: int) -> bool:
+    from backend.core.access import is_owner
+
+    return is_owner(chat_id)
+
+
 def main_keyboard() -> dict:
     return {
         "keyboard": [
+            [{"text": texts.MENU_ENTER}],
             [{"text": texts.MENU_CONSULT}, {"text": texts.MENU_PRIVATE}],
             [{"text": texts.MENU_WORK}, {"text": texts.MENU_PROFILE}],
-            [{"text": texts.MENU_LUX}],
             [{"text": texts.MENU_SUPPORT}, {"text": texts.MENU_REFUND}],
         ],
         "resize_keyboard": True,
@@ -138,21 +144,19 @@ def human_row() -> list[dict]:
 def nav_inline(webapp: str, *, extra: list | None = None) -> dict:
     """Primary nav — four rooms."""
     rows = [
+        [{"text": "Войти", "callback_data": "m:enter"}],
         [
-            {"text": "Консультации", "callback_data": "m:consult"},
+            {"text": "Консультация", "callback_data": "m:consult"},
             {"text": "Приватка", "callback_data": "m:private"},
         ],
         [
-            {"text": "Боты и ядра", "callback_data": "m:work"},
+            {"text": "Боты", "callback_data": "m:work"},
             {"text": "Профиль", "callback_data": "m:profile"},
         ],
-        [{"text": "Люкс", "callback_data": "m:lux"}],
         [
             {"text": "Поддержка", "callback_data": "m:support"},
             {"text": "Возврат", "callback_data": "m:refund"},
         ],
-        [{"text": "Фриланс · изолирован", "callback_data": "m:freelance"}],
-        [{"text": "X · @karimmetrix", "url": "https://x.com/karimmetrix"}],
     ]
     if extra:
         rows = extra + rows
@@ -329,7 +333,15 @@ class BotAPI:
         if not photo.exists():
             photo = AVATAR if AVATAR.exists() else MARK
         kb = start_inline(webapp)
-        cap = texts.START + f"\n\nДверь <code>{rec['code']}</code> — консультации, приватка, боты, профиль."
+        if _is_owner(chat_id):
+            cap = (
+                "<b>Ты внутри.</b>\n"
+                "Счёт себе не нужен — Telegram не проводит оплату владельца своему боту.\n"
+                "Для остальных одна цена: <b>3846 ★</b> ($50).\n\n"
+                "Нажми «Войти», выбери «Под капотом» и напиши две строки."
+            )
+        else:
+            cap = texts.START + f"\n\nДверь <code>{rec['code']}</code>"
         sent = self.send_photo(chat_id, photo, cap)
         if sent.get("ok"):
             self.send(
@@ -340,7 +352,7 @@ class BotAPI:
             )
             self.send(
                 chat_id,
-                "Консультации · Приватка · Боты и ядра · Профиль.",
+                "Нажми «Войти». Одна цена: 3846 ★.",
                 markup=kb,
                 html=False,
             )
@@ -348,7 +360,7 @@ class BotAPI:
         self.send(chat_id, texts.START, markup=main_keyboard())
         self.send(
             chat_id,
-            "Консультации · Приватка · Боты и ядра · Профиль.",
+            "Нажми «Войти». Одна цена: 3846 ★.",
             markup=kb,
             html=False,
         )
@@ -363,10 +375,11 @@ def bootstrap(api: BotAPI, webapp: str) -> None:
     api.call(
         "setMyCommands",
         commands=[
-            {"command": "start", "description": "Четыре раздела"},
-            {"command": "consult", "description": "Консультации · два режима"},
-            {"command": "private", "description": "Приватка · два режима"},
-            {"command": "work", "description": "Большие боты и мелкие ядра"},
+            {"command": "start", "description": "Войти"},
+            {"command": "enter", "description": "Войти · 3846 ★"},
+            {"command": "consult", "description": "Консультация"},
+            {"command": "private", "description": "Приватка"},
+            {"command": "work", "description": "Боты"},
             {"command": "profile", "description": "Профиль"},
         ],
     )
@@ -696,15 +709,21 @@ def show_sub(api: BotAPI, chat_id: int, webapp: str) -> None:
     )
 
 
-def _consult_kb() -> list[list[dict]]:
+def _buy_rows(chat_id: int, *offer_ids: str) -> list[list[dict]]:
+    if _is_owner(chat_id):
+        return []
     from telegram_app.catalog import pay_button
 
+    return [[pay_button(offer_id)] for offer_id in offer_ids]
+
+
+def _consult_kb(chat_id: int) -> list[list[dict]]:
     return [
         [
-            {"text": "1 · Под капотом", "callback_data": "cn:hood"},
-            {"text": "2 · Рекурсивка", "callback_data": "cn:recurse"},
+            {"text": "Под капотом", "callback_data": "cn:hood"},
+            {"text": "Рекурсивка", "callback_data": "cn:recurse"},
         ],
-        [pay_button("files")],
+        *_buy_rows(chat_id, "files"),
     ]
 
 
@@ -712,32 +731,31 @@ def show_consult(api: BotAPI, chat_id: int, webapp: str) -> None:
     from telegram_app.catalog import consult_intro
 
     sessions.set_mode(chat_id, "await_consult", consult_mode="")
-    api.send(chat_id, consult_intro(), markup=nav_inline(webapp, extra=_consult_kb()))
+    api.send(chat_id, consult_intro(), markup=nav_inline(webapp, extra=_consult_kb(chat_id)))
 
 
 def show_private(api: BotAPI, chat_id: int, webapp: str) -> None:
-    from telegram_app.catalog import pay_button, private_intro
+    from telegram_app.catalog import private_intro
 
     extra = [
         [
-            {"text": "1 · Под капотом", "callback_data": "pv:hood"},
-            {"text": "2 · В результате", "callback_data": "pv:out"},
+            {"text": "Под капотом", "callback_data": "pv:hood"},
+            {"text": "В результате", "callback_data": "pv:out"},
         ],
-        [pay_button("private")],
+        *_buy_rows(chat_id, "private"),
     ]
     api.send(chat_id, private_intro(), markup=nav_inline(webapp, extra=extra))
 
 
 def show_work(api: BotAPI, chat_id: int, webapp: str) -> None:
-    from telegram_app.catalog import pay_button, work_intro
+    from telegram_app.catalog import work_intro
 
     extra = [
         [
             {"text": "Большой бот", "callback_data": "wk:bot"},
             {"text": "Мелкое ядро", "callback_data": "wk:core"},
         ],
-        [pay_button("dev")],
-        [pay_button("files")],
+        *_buy_rows(chat_id, "dev"),
     ]
     api.send(chat_id, work_intro(), markup=nav_inline(webapp, extra=extra))
 
@@ -775,39 +793,25 @@ def _refund_last(api: BotAPI, chat_id: int, user_id: int) -> None:
 
 
 def show_lux(api: BotAPI, chat_id: int, webapp: str) -> None:
-    from telegram_app.catalog import pay_button
-
     api.send(
         chat_id,
-        "<b>Люкс</b>\nРесерч. Улучшение процесса. Возможности продаж.",
-        markup=nav_inline(
-            webapp,
-            extra=[
-                [pay_button("lux_research")],
-                [pay_button("lux_process")],
-                [pay_button("lux_sales")],
-            ],
-        ),
+        "<b>Люкс</b> по той же цене: 3846 ★ ($50).\nРесерч, процесс, продажи — не вторая дверь.",
+        markup=nav_inline(webapp, extra=_buy_rows(chat_id, "lux_research")),
     )
 
 
 def show_profile(api: BotAPI, chat_id: int, webapp: str) -> None:
     from backend.core.access import is_entitled
-    from telegram_app.catalog import format_profile, pay_button, tribute_board
+    from telegram_app.catalog import format_profile, tribute_board
 
     ent = is_entitled(subject_hash(chat_id))
-    extra = [
-        [pay_button("lux_research")],
-        [pay_button("lux_process")],
-        [pay_button("lux_sales")],
-        [pay_button("files")],
-        [pay_button("nodes")],
-        [pay_button("private")],
-        [pay_button("dev")],
+    extra = [] if _is_owner(chat_id) else [
+        [{"text": "Войти · 3846 ★", "callback_data": "m:enter"}],
     ]
     body = format_profile(sessions.load(chat_id), ent) + "\n\n" + tribute_board()
     api.send(chat_id, body, markup=nav_inline(webapp, extra=extra))
-    show_lux(api, chat_id, webapp)
+    if not _is_owner(chat_id):
+        show_lux(api, chat_id, webapp)
 
 
 def _door_of(chat_id: int, brief: str = "", room: str = "talk") -> str:
@@ -912,6 +916,19 @@ def dispatch_menu(api: BotAPI, chat_id: int, action: str, webapp: str) -> None:
         sessions.set_mode(chat_id, "idle")
         api.send_start(chat_id, webapp)
         return
+    if action == "enter":
+        if _is_owner(chat_id):
+            show_consult(api, chat_id, webapp)
+            api.send(chat_id, "Ты внутри. Выбери «Под капотом» и напиши две строки.", html=False)
+            return
+        from telegram_app.catalog import pay_button
+
+        api.send(
+            chat_id,
+            "Одна цена: <b>3846 ★</b> ($50). Нажми кнопку — бот выставит счёт.",
+            markup=nav_inline(webapp, extra=[[pay_button("files")]]),
+        )
+        return
     if action == "help":
         api.send(chat_id, texts.HELP, markup=nav_inline(webapp), html=False)
         return
@@ -1014,6 +1031,7 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
             "demo": "flagship",
             "flagship": "consult",
             "consult": "consult",
+            "enter": "enter",
             "work": "work",
             "profile": "profile",
             "lux": "lux",
@@ -1056,7 +1074,7 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
         api.send(
             chat_id,
             f"Режим «{title}». Две строки: что ломается — и куда это должно сесть.",
-            markup=nav_inline(webapp, extra=_consult_kb()),
+            markup=nav_inline(webapp, extra=_consult_kb(chat_id)),
             html=False,
         )
         return
@@ -1067,7 +1085,7 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
         api.send(
             chat_id,
             private_mode(kind),
-            markup=nav_inline(webapp, extra=[[pay_button("private")]]),
+            markup=nav_inline(webapp, extra=_buy_rows(chat_id, "private")),
         )
         return
     if data.startswith("wk:"):
@@ -1077,7 +1095,7 @@ def handle_callback(api: BotAPI, cq: dict, webapp: str) -> None:
         api.send(
             chat_id,
             work_mode(kind),
-            markup=nav_inline(webapp, extra=[[pay_button("dev")], [pay_button("files")]]),
+            markup=nav_inline(webapp, extra=_buy_rows(chat_id, "dev")),
         )
         return
     if data.startswith("ht:"):
@@ -1311,7 +1329,7 @@ def handle_text(api: BotAPI, chat_id: int, text: str, webapp: str) -> None:
             api.send(
                 chat_id,
                 "Сначала режим: «Под капотом» или «Рекурсивка».",
-                markup=nav_inline(webapp, extra=_consult_kb()),
+                markup=nav_inline(webapp, extra=_consult_kb(chat_id)),
                 html=False,
             )
             return
@@ -1326,7 +1344,7 @@ def handle_text(api: BotAPI, chat_id: int, text: str, webapp: str) -> None:
             ticker=pack.get("ticker"),
             last_engine_brief=raw,
         )
-        api.send(chat_id, format_consult(pack, chosen), markup=nav_inline(webapp, extra=[[pay_button("files")]]))
+        api.send(chat_id, format_consult(pack, chosen), markup=nav_inline(webapp, extra=_buy_rows(chat_id, "files")))
         qs = pack.get("questions") or []
         if qs:
             n = pack.get("question_count") or len(qs)
@@ -1349,7 +1367,7 @@ def handle_text(api: BotAPI, chat_id: int, text: str, webapp: str) -> None:
             return
         pack = flag_answer(ticker, raw, lang="ru")
         if pack.get("done_questions"):
-            api.send(chat_id, format_skus_telegram(pack), markup=nav_inline(webapp, extra=[[pay_button("files")]]))
+            api.send(chat_id, format_skus_telegram(pack), markup=nav_inline(webapp, extra=_buy_rows(chat_id, "files")))
             _fulfill_if_paid(api, chat_id, webapp)
             sessions.set_mode(chat_id, "idle", ticker=ticker)
             return

@@ -15,6 +15,8 @@ ALIASES = {
     "флагман": "consult",
     "flagship": "consult",
     "consult": "consult",
+    "войти": "enter",
+    "enter": "enter",
     "консультации": "consult",
     "консультация": "consult",
     "consult": "consult",
