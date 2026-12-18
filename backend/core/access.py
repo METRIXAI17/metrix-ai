@@ -168,7 +168,22 @@ def entitle_subject(subject: str, *, days: int | None = None, sku: str = "access
     return rec
 
 
+def _owner_ids() -> set[str]:
+    """Numeric Telegram ids. METRIX_OWNER_ID overrides; unset keeps the author id."""
+    raw = os.getenv("METRIX_OWNER_ID", "442736086")
+    return {p.strip() for p in raw.split(",") if p.strip().isdigit()}
+
+
+def _is_owner_subject(subject: str) -> bool:
+    for oid in _owner_ids():
+        if hmac.compare_digest(subject_hash(oid), subject):
+            return True
+    return False
+
+
 def is_entitled(subject: str | None) -> dict[str, Any]:
+    if subject and _is_owner_subject(subject):
+        return {"ok": True, "tier": "owner", "expires": "", "sku": "owner"}
     if not subject:
         return {"ok": False, "tier": "free"}
     rec = _load(_ent_path("sub_" + subject))
@@ -192,6 +207,16 @@ def _month_path(subject: str) -> Path:
 
 def quota_status(subject: str | None) -> dict[str, Any]:
     entitled = is_entitled(subject)
+    if entitled.get("tier") == "owner" and subject:
+        return {
+            **entitled,
+            "used": 0,
+            "limit": 10_000,
+            "remaining": 10_000,
+            "gated": False,
+            "unit": "result",
+            "file": True,
+        }
     if entitled.get("ok") and subject:
         rec = _load(_ent_path("sub_" + subject))
         limit = int((_sku_meta(str(rec.get("sku") or entitled.get("sku") or "access_month")).get("runs") or ACCESS_RUNS_MONTH))
